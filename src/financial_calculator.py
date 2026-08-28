@@ -178,10 +178,10 @@ def calculate_amortization(loan_amount: float, annual_rate: float, tenure_years:
     }
 
 
-def build_financial_plan(margin_capital: float, sector: str = "textiles", market_profile: dict = None) -> FinancialStatement:
+def build_financial_plan(margin_capital: float, sector: str = "textiles", market_profile: dict = None, subgraph_result=None) -> FinancialStatement:
     """
     Builds a full dynamic financial statement with P&L, taxes, and loan amortization
-    tailored to the specific village/location.
+    tailored to the specific village/location using Graph RAG insights.
     """
     if margin_capital <= 0:
         raise ValueError("Margin capital must be greater than 0.")
@@ -189,19 +189,28 @@ def build_financial_plan(margin_capital: float, sector: str = "textiles", market
     if market_profile is None:
         market_profile = {}
 
-    # 1. Project Cost (Margin is 10% of total project cost)
-    project_cost = round(margin_capital / 0.10, 2)
+    if subgraph_result:
+        # Merge market signals from subgraph
+        for k, v in subgraph_result.market_signals.items():
+            if k not in market_profile:
+                market_profile[k] = v
+
+    # 1. Project Cost (Standard scheme: Promoter margin is 10% for general or 5% for special)
+    margin_pct = 10.0
+    if market_profile.get("sc_st_ratio_pct", 0) >= 15.0 or market_profile.get("is_special_category", False):
+        margin_pct = 5.0
+    project_cost = round(margin_capital / (margin_pct / 100.0), 2)
 
     # 2. Get dynamic interest rate & scheme from Gemini / Location profile
     rate_info = query_gemini_for_interest_rate(market_profile, sector, project_cost)
     annual_rate = float(rate_info.get("interest_rate_annual", 7.5))
     scheme_name = rate_info.get("scheme_name", "PMEGP / MSME Term Loan")
-    subsidy_pct = float(rate_info.get("subsidy_pct", 25.0))
+    subsidy_pct = float(rate_info.get("subsidy_pct", market_profile.get("default_subsidy_pct", 25.0)))
     tenure_years = int(rate_info.get("tenure_years", 5))
     moratorium_months = int(rate_info.get("moratorium_months", 3))
 
     # 3. Capital structure
-    gross_loan = round(project_cost * 0.90, 2)
+    gross_loan = round(project_cost * ((100.0 - margin_pct) / 100.0), 2)
     subsidy_amount = round(project_cost * (subsidy_pct / 100), 2)
     effective_loan = round(gross_loan - subsidy_amount, 2) if subsidy_amount < gross_loan else gross_loan
 
@@ -218,15 +227,24 @@ def build_financial_plan(margin_capital: float, sector: str = "textiles", market
     turnover_mult = 2.4 if c_size == "Large" else (2.0 if c_size == "Medium" else 1.6)
     
     sk = sector.strip().lower()
-    if sk in ("retail", "trading", "shop"):
+    if sk in ("retail", "trading", "shop", "grocery", "kirana", "provision"):
         cogs_ratio = 0.70
         opex_ratio = 0.12
-    elif sk in ("dairy", "agriculture"):
+    elif sk in ("dairy", "agriculture", "milk", "farming"):
         cogs_ratio = 0.55
         opex_ratio = 0.18
-    elif sk in ("textile", "textiles", "weaving", "handicraft"):
+    elif sk in ("textile", "textiles", "weaving", "handicraft", "garment"):
         cogs_ratio = 0.50
         opex_ratio = 0.20
+    elif sk in ("spice", "masala", "spices"):
+        cogs_ratio = 0.52
+        opex_ratio = 0.18
+    elif sk in ("food", "restaurant", "hotel", "bakery"):
+        cogs_ratio = 0.48
+        opex_ratio = 0.24
+    elif sk in ("auto", "repair", "garage"):
+        cogs_ratio = 0.40
+        opex_ratio = 0.28
     else:
         cogs_ratio = 0.58
         opex_ratio = 0.16
@@ -247,16 +265,16 @@ def build_financial_plan(margin_capital: float, sector: str = "textiles", market
     break_even_revenue = round(fixed_annual_costs / gross_margin_ratio, 2) if gross_margin_ratio > 0 else 0
 
     # 6. Dynamic Tax Calculations
-    # GST Composition Scheme: 1% for traders, 2% for manufacturers, exempt for raw agri
-    if sk in ("retail", "trading", "shop"):
+    # GST Composition Scheme: 1% for traders, 2% for small manufacturers/processors, exempt for raw agri/milk
+    if any(k in sk for k in ["retail", "trading", "shop", "grocery", "kirana", "provision"]):
         gst_rate = 0.01
         gst_regime_name = "GST Composition Scheme (1% flat turnover tax for traders)"
-    elif sk in ("dairy", "agriculture"):
+    elif ("dairy" in sk or "agri" in sk or "milk" in sk or "farm" in sk) and not any(p in sk for p in ["processing", "manufactur", "unit", "mill", "bakery", "sweet"]):
         gst_rate = 0.00
         gst_regime_name = "GST Nil / Exempt (Raw dairy & agricultural produce exempt under GST)"
     else:
         gst_rate = 0.02
-        gst_regime_name = "GST Composition Scheme (2% flat turnover tax for small manufacturers)"
+        gst_regime_name = "GST Composition Scheme (2% flat turnover tax for small manufacturers/processors)"
 
     estimated_annual_gst = round(projected_annual_revenue * gst_rate, 2)
 

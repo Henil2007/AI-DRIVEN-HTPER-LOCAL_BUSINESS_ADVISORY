@@ -1,53 +1,77 @@
-# SIH26091 — Small Enterprise Tax & Investment Advisory System
+# SIH26091 — AI-Driven Hyper-Local Business Advisory & Graph RAG System
 
-An intelligent, location-aware financial advisory system for micro and small enterprises in Gujarat. The system combines deterministic financial modeling (P&L statements, reducing-balance loan amortization, DSCR, GST & Section 44AD tax liabilities) with a **RAG pipeline powered by Google Gemini** and real district census data (**Mahesana District, Gujarat**).
+An intelligent, location-aware financial advisory, competitor intelligence, and tax planning system for micro and small enterprises in **Mahesana District, Gujarat**. 
+
+The system builds an interconnected **Graph RAG Knowledge Engine across 7 real CSV datasets** (covering 63,925 registered MSMEs, village demographics, agricultural commodities, commodity MSPs, financial benchmarks, literacy baselines, and government schemes) integrated with **Google Gemini** to calculate financial plans, count surrounding stores, and deliver an actionable **Customer Attraction & Differentiation Playbook** ("What to do differently from others").
 
 ---
 
 ## System Architecture
 
 ```
-User Input: Village/Town Name, Margin Capital (₹), Business Sector
-       │
-       ▼
-1. Location Profiling (local_data.py)
-   └── Silently matches place in data/Mahesana_Population.csv
-   └── Derives economic archetype, consumer base scale, literacy band,
-       workforce composition (agri/dairy vs artisan vs trade), SC/ST ratio,
-       and priority sector lending status.
-       │
-       ▼
-2. Dynamic Financial & Loan Modeling (financial_calculator.py)
-   ├── Queries Gemini (gemini-3.6-flash) for prevailing area lending rate & subsidy
-   ├── Calculates Project Cost, Loan Sanction, Capital Subsidy & EMI Amortization
-   ├── Projects Annual P&L Statement (Revenue, COGS, Opex, EBITDA, DSCR, Break-Even)
-   └── Computes Tax Liability (GST Composition Scheme 1-2% + Presumptive Tax u/s 44AD)
-       │
-       ▼
-3. RAG Knowledge Retrieval & AI Advisory (rag_engine.py)
-   ├── TF-IDF / Semantic retrieval over sector rules & locality economic profiles
-   └── Generates structured Tax & Investment Advisory Report via Google Gemini
-       │
-       ▼
-4. Output (main.py)
-   ├── 1. Dynamic Financial & Loan Statement
-   ├── 2. Projected Annual Profit & Loss (P&L) Statement
-   ├── 3. Estimated Annual Tax Liability Statement
-   └── 4. Gemini AI Tax & Investment Advisory Report
+                                  [ 7 CSV DATASETS ]
+  ┌───────────────────────┬────────────────────────┬─────────────────────────┐
+  │ Mahesana_Population   │ Agricultural_Data      │ Mehsana_MSME_Data       │
+  │ (Demographics/Taluka) │ (Crops, Milk, Land)    │ (63k Registered MSMEs)  │
+  ├───────────────────────┼────────────────────────┼─────────────────────────┤
+  │ financial_data        │ gujarat_business_schemes│ market_wise_price_report│
+  │ (Sector Benchmarks)   │ (PMEGP, Subsidies)     │ (Commodity MSP & Price) │
+  └───────────────────────┴────────────────────────┴─────────────────────────┘
+  │ mehsana_district_literacy_2011 (Literacy & Digital Readiness)            │
+  └──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+                        [ 1. GRAPH RAG ENGINE ]
+            Interconnects datasets via Graph Nodes & Relationships
+       (Village ↔ Taluka ↔ Agriculture ↔ Surrounding Stores ↔ Financials ↔ Schemes ↔ Prices)
+                                      │
+  ┌───────────────────────────────────┴───────────────────────────────────┐
+  │ User Inputs:                                                          │
+  │  • Village / Town Location (e.g. Visnagar, Kheralu, Vadnagar, etc.)   │
+  │  • Promoter Business Margin Capital (₹) (e.g. ₹50,000, ₹1,00,000)      │
+  │  • Business Category / Sector (e.g. Retail/Grocery, Dairy, Textiles)  │
+  └───────────────────────────────────┬───────────────────────────────────┘
+                                      │
+                                      ▼
+           [ 2. LOCAL SUBGRAPH RETRIEVAL & COMPETITOR ANALYSIS ]
+  • Surrounding Store Census: Exact count of existing stores in Village & Taluka
+  • Top Competitor Enterprises & Registered Activities
+  • Local Raw Material Supply (Milk, Grains, Spices, Cotton) & 2026 Market Prices
+  • Financial Baseline Ratios (Turnover, COGS, Opex, Loan, Subsidy)
+  • Eligible Schemes (PMEGP, MUDRA, Gujarat Khadi/MSME policy, Subsidies 15-35%)
+                                      │
+                                      ▼
+             [ 3. DYNAMIC FINANCIAL & TAX MODELING ENGINE ]
+  • Project Outlay & Promoter Margin (10% / 5%)
+  • Loan Sanction, Government Capital Subsidy & Effective Loan Burden
+  • Reducing-balance Loan Amortization (Quarterly/Monthly EMI, Moratorium)
+  • Projected Annual P&L (Revenue, COGS, Gross Margin, Opex, EBITDA, DSCR, Break-Even)
+  • Estimated Annual Tax (GST Composition 1-2% / Agri Exempt + Presumptive Tax u/s 44AD)
+                                      │
+                                      ▼
+               [ 4. GEMINI LLM ADVISORY & STRATEGY REPORT ]
+  • Surrounding Store & Market Saturation Report
+  • Customer Attraction & Differentiation Playbook (What to do differently from rivals)
+  • Capital Allocation Blueprint (Equipment, Working Capital, Marketing, Reserve)
+  • Loan, Subsidy Claim & 30-Day Operational Roadmap
+                                      │
+                                      ▼
+                   [ 5. STRUCTURED TERMINAL & JSON OUTPUT ]
 ```
 
 ---
 
-## File Structure
+## 7 CSV Datasets
 
-| File | Purpose |
-|---|---|
-| [`data/Mahesana_Population.csv`](file:///d:/rag-test/sih26091_rag/data/Mahesana_Population.csv) | Real Census 2011 dataset containing 717 rows of villages, towns, and wards across Mahesana district with workforce, literacy, and demographic metrics. |
-| [`data/dummy_docs/scheme_rules.txt`](file:///d:/rag-test/sih26091_rag/data/dummy_docs/scheme_rules.txt) | Knowledge base containing scheme rules, MSME policies, sector guidelines, and tax frameworks. |
-| [`src/local_data.py`](file:///d:/rag-test/sih26091_rag/src/local_data.py) | Module for matching locations in the CSV and translating raw demographics into actionable economic/credit signals. |
-| [`src/financial_calculator.py`](file:///d:/rag-test/sih26091_rag/src/financial_calculator.py) | Dynamic interest rate determination (Gemini-integrated), loan amortization, full P&L statement, DSCR, break-even, and tax calculations. |
-| [`src/rag_engine.py`](file:///d:/rag-test/sih26091_rag/src/rag_engine.py) | Knowledge retriever and Gemini report generator (using `gemini-3.6-flash` with offline fallback). |
-| [`src/main.py`](file:///d:/rag-test/sih26091_rag/src/main.py) | Main entrypoint orchestrating the end-to-end pipeline. |
+| Dataset | Records / Scope | Role in Graph RAG |
+|---|---|---|
+| [`data/Mahesana_Population.csv`](file:///d:/Project_SIH/data/Mahesana_Population.csv) | 715 villages & towns | Demographics, population, literacy, workforce composition (cultivators, agri labourers, artisan, trade). |
+| [`data/Agricultural_Data.csv`](file:///d:/Project_SIH/data/Agricultural_Data.csv) | 579 agricultural villages | Crop profiles, commodities produced (Milk, Grains, Spices, Cotton), land use, irrigation, town proximity. |
+| [`data/Mehsana_MSME_Data.csv`](file:///d:/Project_SIH/data/Mehsana_MSME_Data.csv) | 63,925 MSMEs | Surrounding store census, competitor names, addresses, and NIC 5-digit business activity classifications. |
+| [`data/financial_data.csv`](file:///d:/Project_SIH/data/financial_data.csv) | 62 sector benchmarks | Turnover, loan benchmarks, interest rates, interest subsidy %, EMI benchmarks by taluka & sector. |
+| [`data/gujarat_business_schemes.csv`](file:///d:/Project_SIH/data/gujarat_business_schemes.csv) | 10 state & central schemes | PMEGP, MUDRA, Gujarat MSME/Cottage Industry, subsidy % (15-35%), margin %, portal links. |
+| [`data/market_wise_price_report.csv`](file:///d:/Project_SIH/data/market_wise_price_report.csv) | 15 commodity trackers | 2026 Mandi prices and MSP (Bajra, Wheat, Cotton, Mustard, Castor seed, etc.) for input costing. |
+| [`data/mehsana_district_literacy_2011.csv`](file:///d:/Project_SIH/data/mehsana_district_literacy_2011.csv) | Rural vs Urban splits | District literacy baselines and fintech/digital tax compliance adoption readiness. |
 
 ---
 
@@ -55,67 +79,30 @@ User Input: Village/Town Name, Margin Capital (₹), Business Sector
 
 ### Step 1: Open Terminal and Navigate to Project
 ```powershell
-cd d:\rag-test\sih26091_rag
+cd d:\Project_SIH
 ```
 
-### Step 2: Activate the Virtual Environment
-On Windows (PowerShell):
-```powershell
-.\env\Scripts\activate
-```
-On Linux/macOS:
-```bash
-source env/bin/activate
-```
-
-### Step 3: Set Your Gemini API Key
-In PowerShell:
+### Step 2: Set Your Gemini API Key (Optional for Live Gemini LLM)
 ```powershell
 $env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 ```
-In Command Prompt (`cmd.exe`):
-```cmd
-set GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-```
-In Linux/macOS (Bash/Zsh):
-```bash
-export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-```
 
-### Step 4: Configure Input Parameters
-Open [`src/main.py`](file:///d:/rag-test/sih26091_rag/src/main.py) and edit the parameters at the bottom:
-```python
-if __name__ == "__main__":
-    # Parameters:
-    # 1. village_name : Any village/town in Mahesana (e.g. "Visnagar", "Sudasana", "Chelana", "Kheralu", "Vadnagar")
-    # 2. margin_capital: Promoter's capital contribution in INR (e.g. 50000, 100000, 200000)
-    # 3. sector        : Business sector (e.g. "textiles", "dairy", "retail", "agriculture", "handicraft")
-    
-    run(village_name="Visnagar", margin_capital=100_000, sector="textiles")
-```
-
-### Step 5: Execute the System
+### Step 3: Run Interactive Mode
 ```powershell
-cd src
-python main.py
+.\env\Scripts\python.exe src/main.py --interactive
 ```
+You will be prompted to enter:
+1. Village/Town Location (e.g. `Visnagar`, `Kheralu`, `Vadnagar`, `Sudasana`, `Chelana`, `Mehsana`)
+2. Promoter Business Margin Capital in INR (e.g. `100000`, `50000`, `200000`)
+3. Business Category (e.g. `Retail / Grocery`, `Dairy & Milk Processing`, `Textile & Garments`, `Spice Trading & Processing`)
 
----
-
-## Example Outputs
-
-### 1. Visnagar — Textile Manufacturing (Capital: ₹1,00,000)
-* **Scheme & Rate:** PMEGP Rural / Cottage Industry @ **7.85% p.a.**
-* **Project Outlay:** ₹10,00,000 (Loan: ₹9,00,000 | Capital Subsidy: **₹3,50,000**)
-* **Quarterly EMI:** ₹59,834.14
-* **Projected Annual Revenue:** ₹16,00,000
-* **Estimated Annual Tax:** **₹32,000** (2% GST Composition Scheme; Income Tax is ₹0 u/s 44AD / 87A rebate)
-* **Net Profit After Tax:** **₹2,08,663/year** (208.7% Margin ROI)
-
-### 2. Sudasana — Dairy Farming (Capital: ₹50,000)
-* **Scheme & Rate:** NABARD / Priority Agri-MSME @ **6.50% p.a.**
-* **Project Outlay:** ₹5,00,000 (Loan: ₹4,50,000 | Capital Subsidy: **₹1,25,000**)
-* **Quarterly EMI:** ₹28,958.85
-* **Projected Annual Revenue:** ₹10,00,000
-* **Estimated Annual Tax:** **₹0.00** (Raw dairy & agricultural produce is Nil/Exempt under GST & Sec 10(1))
-* **Net Profit After Tax:** **₹1,54,165/year** (308.3% Margin ROI)
+### Step 4: Run Direct CLI Command
+```powershell
+.\env\Scripts\python.exe src/main.py --village "Visnagar" --margin 100000 --category "Retail / Grocery"
+```
+```powershell
+.\env\Scripts\python.exe src/main.py --village "Kheralu" --margin 50000 --category "Dairy & Milk Processing"
+```
+```powershell
+.\env\Scripts\python.exe src/main.py --village "Sudasana" --margin 150000 --category "Textile & Garments"
+```
