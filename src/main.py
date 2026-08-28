@@ -28,6 +28,12 @@ from knowledge_graph import get_knowledge_graph
 from financial_calculator import build_financial_plan
 from rag_engine import generate_advisory_report, format_competitor_matrix_table
 
+try:
+    from rag_pipeline import run_advisory_rag
+    _RAG_PIPELINE_AVAILABLE = True
+except Exception:
+    _RAG_PIPELINE_AVAILABLE = False
+
 
 def run_advisory(
     village_name: str,
@@ -122,8 +128,26 @@ def run_advisory(
     print(f"  Return on Margin Capital : {plan.return_on_margin_pct}% p.a.")
     print("+" + "-" * 78 + "+")
 
-    # 3. Gemini LLM Strategic Advisory
-    print(f"\n[Step 3] Generating Gemini AI Advisory Report for {loc.name}, {loc.state}...")
+    # 3a. Vector RAG — grounded answer from ChromaDB + Gemini
+    if _RAG_PIPELINE_AVAILABLE:
+        print(f"\n[Step 3a] Running Vector DB RAG Pipeline (ChromaDB + Gemini)...")
+        try:
+            rag_answer = run_advisory_rag(
+                village_name=village_name,
+                margin_capital=margin_capital,
+                category=category,
+                state=state or loc.state,
+                district=district or loc.district,
+            )
+            print("\n" + "=" * 80)
+            print(f"  VECTOR RAG ADVISORY (Data-Grounded from Local Datasets)")
+            print("=" * 80)
+            print(rag_answer)
+        except Exception as rag_exc:
+            print(f"  [Vector RAG skipped: {rag_exc}]")
+
+    # 3b. Graph RAG — Gemini strategic advisory
+    print(f"\n[Step 3b] Generating Graph RAG Advisory Report for {loc.name}, {loc.state}...")
     report = generate_advisory_report(
         plan=plan,
         market_profile=subgraph.market_signals,

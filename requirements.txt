@@ -1,2 +1,7 @@
 scikit-learn
 google-genai
+chromadb
+pandas
+numpy
+tqdm
+sentence-transformers

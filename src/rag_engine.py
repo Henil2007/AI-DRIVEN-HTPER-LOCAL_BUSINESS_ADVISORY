@@ -26,6 +26,13 @@ if sys.platform == "win32":
 
 from knowledge_graph import get_knowledge_graph, SubgraphResult
 
+try:
+    from embed_data import retrieve_multi_collection
+    _VECTOR_DB_AVAILABLE = True
+except Exception:
+    _VECTOR_DB_AVAILABLE = False
+    retrieve_multi_collection = None
+
 
 def format_competitor_matrix_table(competitors: List[Dict[str, Any]], format_type: str = "markdown") -> str:
     """
@@ -158,8 +165,31 @@ def generate_advisory_report(
 - Total Annual Tax: ₹{plan.total_annual_tax:,.2f} | Net Profit After Tax: ₹{plan.net_profit_after_tax:,.2f}
 - Projected Return on Margin (ROI): {plan.return_on_margin_pct}% p.a."""
 
+    # ── Vector RAG: inject semantically retrieved passages ──────────────────
+    rag_context_block = ""
+    if _VECTOR_DB_AVAILABLE and retrieve_multi_collection is not None:
+        try:
+            rag_query = f"{sector} business {location} {district_name} {state_name}"
+            chunks = retrieved_chunks if retrieved_chunks else retrieve_multi_collection(
+                rag_query, n_per_collection=3
+            )
+            if chunks:
+                rag_lines = []
+                for i, c in enumerate(chunks[:12], 1):
+                    rag_lines.append(f"  [{i}] {c['document'][:200]}")
+                rag_context_block = (
+                    "\n======================================================================\n"
+                    "0. VECTOR DB RAG — SEMANTICALLY RETRIEVED PASSAGES\n"
+                    "======================================================================\n"
+                    + "\n".join(rag_lines)
+                    + "\n"
+                )
+        except Exception:
+            pass  # gracefully skip if vector DB not yet built
+
     prompt = f"""You are an elite hyper-local business advisory AI and chartered enterprise consultant specializing in India's micro, small, and medium enterprise (MSME) ecosystem.
 A local entrepreneur is establishing a **{sector}** enterprise at **{location}**, Block/Taluka: {subdistrict_name}, District: {district_name}, State: {state_name}, India.
+{rag_context_block}
 
 ======================================================================
 1. INTERCONNECTED GRAPH RAG KNOWLEDGE BASE & LOCAL SPATIAL CONTEXT
