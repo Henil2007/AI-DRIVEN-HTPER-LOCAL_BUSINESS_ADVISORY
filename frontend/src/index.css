@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #1a3d2b;
+  --color-forest-light: #2d5c42;
+  --color-forest-dark: #112a1d;
+  --color-terra: #c4613a;
+  --color-terra-light: #d4734d;
+  --color-cream: #f5f0eb;
+  --color-cream-dark: #ede8e1;
+  --color-warm-gray: #8a857f;
+  --color-card: #ffffff;
+  --color-mint: #e8f4ee;
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--color-cream);
+  color: #1c1c1c;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Background gradient matching the screenshots */
+.bg-app {
+  background: radial-gradient(ellipse at 0% 0%, #dde8d4 0%, #f5f0eb 45%, #f0ece6 100%);
+  min-height: 100vh;
+}
+
+/* A softly tinted card blends into the RuralBiz backdrop while preserving
+   enough contrast for labels and form controls. */
+.auth-card {
+  background: rgba(255, 253, 249, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  box-shadow: 0 18px 45px rgba(42, 67, 51, 0.10), 0 2px 8px rgba(42, 67, 51, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.auth-card form > div {
+  margin: 0;
+}
+
+.auth-card label {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.auth-card input {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(45, 92, 66, 0.16);
+  padding: 0.72rem 0.85rem;
+}
+
+.auth-card input:focus {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.auth-card #submit-btn {
+  min-height: 3.25rem;
+  margin-top: 0.25rem;
+  padding: 0.85rem 1.25rem;
+}
+
+/* Keep the hero and form together as a centered visual group on wide screens. */
+.auth-layout {
+  width: min(calc(100% - 3rem), 70rem);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 30rem);
+  align-items: center;
+  gap: clamp(3rem, 7vw, 7rem);
+  padding-block: 3rem;
+}
+
+.auth-hero {
+  max-width: 29rem;
+}
+
+.auth-panel {
+  max-width: 30rem;
+}
+
+.app-nav {
+  width: min(calc(100% - 3rem), 1080px);
+  min-height: 4.5rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  font-size: 0.875rem;
+}
+
+.app-nav-links a,
+.app-nav-links button {
+  color: #66736c;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.app-nav-links a:hover,
+.app-nav-links button:hover {
+  color: var(--color-forest);
+}
+
+.dashboard-layout {
+  width: min(calc(100% - 3rem), 66rem);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vh, 6.5rem) 0 4rem;
+}
+
+.dashboard-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1.25rem;
+  margin-top: 5rem;
+}
+
+@media (max-width: 767px) {
+  .auth-layout {
+    width: min(calc(100% - 2rem), 30rem);
+    grid-template-columns: 1fr;
+    padding-block: 2rem;
+  }
+
+  .app-nav {
+    width: calc(100% - 2rem);
+  }
+
+  .app-nav-links {
+    gap: 1rem;
+  }
+
+  .dashboard-layout {
+    width: calc(100% - 2rem);
+    padding-top: 2.5rem;
+  }
+
+  .dashboard-hero,
+  .dashboard-cards {
+    display: block;
+  }
+
+  .dashboard-cards > * + * {
+    margin-top: 1rem;
+  }
+}
+
+/* Serif headings */
+.font-serif { font-family: var(--font-serif); }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.animate-fade-in       { animation: fadeIn 0.5s ease both; }
+.animate-fade-in-left  { animation: fadeInLeft 0.6s ease both; }
+.animate-delay-100     { animation-delay: 0.1s; }
+.animate-delay-200     { animation-delay: 0.2s; }
+.animate-delay-300     { animation-delay: 0.3s; }
+.animate-delay-400     { animation-delay: 0.4s; }
+.animate-delay-500     { animation-delay: 0.5s; }
+.animate-pulse-dot     { animation: pulse-dot 2s infinite; }
+
+/* Loading spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid #d4e4da;
+  border-top-color: #1a3d2b;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
